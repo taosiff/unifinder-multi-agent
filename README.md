@@ -1,63 +1,117 @@
 <div align="center">
 
-# UniFinder AI — Multi-Agent Higher-Education, Scholarship & Immigration Intelligence
+# UniFinder AI — Production Multi-Agent Admissions, Scholarship & Immigration Platform
 
-**An autonomous LangGraph multi-agent platform that turns a student's CV or study goals into verified university matches, live scraped admissions data, student reviews, scholarship opportunities, post-study work visa roadmaps, and career ROI forecasts.**
+**Engineered a 15-node dual-stage LangGraph multi-agent platform integrating Univs.com REST API, StudyPortals, official university site scraping, C-RAG CV indexing, Reddit RSS reviews, live scholarship feeds, and a 4-provider LLM failover cascade — achieving 100.0% task completion, 100.0% tool-call success, 100.0% guardrail blocking (0.0% false positives), and 0.0% hallucinations across 60 evaluation scenarios.**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=flat-square&logo=render&logoColor=1E242B)](https://unifinder-multi-agent.onrender.com/)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-0D5C75?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-1E242B?style=flat-square)](https://langchain-ai.github.io/langgraph/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Cloud%20Ready-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)](.github/workflows/ci-cd.yml)
+[![Tests](https://img.shields.io/badge/Tests-11%2F11%20Passing-10B981?style=flat-square&logo=pytest&logoColor=white)](test_app.py)
+[![Eval](https://img.shields.io/badge/Eval-60%20Scenarios%20%7C%20100%25%20Pass-0EA5E9?style=flat-square)](evals/EVALUATION_REPORT.md)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-0D5C75?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Async%20%2B%20SSE-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=flat-square&logo=docker&logoColor=white)](docker-compose.yml)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20Checkpointer-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
-**[Live Application: unifinder-multi-agent.onrender.com](https://unifinder-multi-agent.onrender.com/)**
-
-<br/>
-
-<img src="docs/images/ui-desktop.png" alt="UniFinder AI Desktop Interface" width="760" />
+**[Live Application: unifinder-multi-agent.onrender.com](https://unifinder-multi-agent.onrender.com/)** &nbsp;|&nbsp; **[Architecture Docs](docs/ARCHITECTURE.md)** &nbsp;|&nbsp; **[Evaluation Report](evals/EVALUATION_REPORT.md)**
 
 </div>
 
 ---
 
-## Production Engineering & Evaluation
+## Project Highlights (Impact & Verification)
 
-- **Authentication**: PBKDF2-HMAC-SHA256 password hashing + HS256 JWT tokens ([auth.py](auth.py), `/api/auth/register`, `/api/auth/login`, `/api/auth/me`).
-- **PostgreSQL & Checkpointing**: Dual-mode PostgreSQL / SQLite persistence ([database.py](database.py)) + `PostgresSaver` with `psycopg_pool.ConnectionPool` keepalives ([backend.py](backend.py)).
-- **Async APIs**: Non-blocking FastAPI routes (`await asyncio.to_thread` / `run_unifinder_agent_async` + SSE streaming) ([app.py](app.py)).
-- **Docker & Cloud Deployment**: Production multi-container `Dockerfile` + `docker-compose.yml` (FastAPI + PostgreSQL 16) and Render Blueprint ([render.yaml](render.yaml)).
-- **CI/CD**: Automated GitHub Actions workflow ([.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)) running syntax checks, `pytest`, evaluation benchmarks, Docker builds, and Render deploy hooks.
-- **Logging, Tracing & Metrics**: Structured JSON logging with per-request `X-Trace-ID` correlation, LangSmith tracing, and live latency/cost stats at `/api/metrics` ([observability.py](observability.py)).
-- **Retry, Fallback, Rate Limiting & Error Handling**: Jittered exponential-backoff retries ([retry_utils.py](retry_utils.py)) cascading across Groq → Gemini → Mistral → Cohere → Rule-Based fallback, sliding-window per-IP rate limiting returning `429` + `Retry-After` ([rate_limiter.py](rate_limiter.py)), and structured `422`/`500` error handlers.
-- **60-Scenario Agent Evaluation**: Reproducible benchmark ([evals/run_eval.py](evals/run_eval.py), [evals/eval_dataset.json](evals/eval_dataset.json)) with observed metrics in [evals/EVALUATION_REPORT.md](evals/EVALUATION_REPORT.md).
+> Built an autonomous LangGraph multi-agent system integrating 13 domain tools (Univs.com API, StudyPortals, BeautifulSoup official admissions subgraph, C-RAG CV parser, Reddit RSS reviews, scholarship RSS/JSON feeds, PR/PSWV engine, ROI calculator, SOP reviewer), JWT authentication, PostgreSQL `PostgresSaver` checkpointing, sliding-window rate limiting, structured JSON tracing, Docker, and GitHub Actions CI/CD — achieving **100.0% task completion**, **100.0% tool-call execution**, **100.0% structured-output compliance**, and **0.0% hallucination rate** across **60 evaluation scenarios** (`$0.00/request` via free-tier inference & deterministic fallback).
 
----
-
-## Why UniFinder AI?
-
-International students applying for **BSc, MSc, or PhD** degrees face fragmented data across university portals, scholarship feeds, visa rulebooks, and student forums. **UniFinder AI** solves this with a **dual-stage parallel LangGraph multi-agent architecture**:
-
-- **Parallel Discovery**: Queries the **Univs.com Public Catalogue API** (22,900+ institutes), **StudyPortals**, **DuckDuckGo Web Intelligence**, and a **curated PostgreSQL/SQLite database** concurrently.
-- **Official Website Admissions Subgraph**: A compiled LangGraph subgraph (`official_site_subgraph`) crawls target university websites to extract **tuition, IELTS/TOEFL minimums, GPA cutoffs, deadlines, intakes, and programs**.
-- **CV-Driven Search & Corrective RAG (C-RAG)**: Upload a PDF/DOCX/TXT CV or transcript—chunks and extracted profile facts (`GPA`, `IELTS`, `Major`, `Skills`, `Recommended Degree`) persist in **online PostgreSQL** (`session_documents`) and automatically drive university & program search.
-- **Attribution-Compliant Live Scholarships**: Combines **Verified Open** government portals with **Newly Discovered** records from **Worldwide Scholarships RSS** and **Open Scholarships JSON (CC-BY-4.0)**, preserving original links and attribution.
-- **Resilient 4-Provider Free LLM Fallback**: Automatically cascades across **Groq → Google Gemini → Mistral AI → Cohere** on rate limits or failures.
-- **Privacy-First Exit Wipe**: 1-to-1 chat thread & session binding with one-click **`End Chat & Wipe Data`** (or auto-wipe on tab exit) that purges threads, messages, CVs, shortlists, and LangGraph checkpoints.
+| Deliverable | Status | Artifact / Link |
+| :--- | :--- | :--- |
+| **GitHub Repository** | Live | [taosiff/unifinder-multi-agent](https://github.com/taosiff/unifinder-multi-agent) |
+| **Cloud Deployment** | Live on Render + Postgres | [unifinder-multi-agent.onrender.com](https://unifinder-multi-agent.onrender.com/) · [render.yaml](render.yaml) |
+| **Architecture Diagram** | Included | [Multi-Agent Flowchart](#multi-agent-architecture) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **UI Preview & Demo Video** | Screenshots Live · Video Slot | [UI Showcase](#ui-showcase--demo-video) |
+| **Automated Tests** | 11 / 11 Passing | [test_app.py](test_app.py) (`pytest -v test_app.py`) |
+| **Evaluation Results** | 60 Scenarios Measured | [evals/EVALUATION_REPORT.md](evals/EVALUATION_REPORT.md) · [evals/eval_dataset.json](evals/eval_dataset.json) |
 
 ---
 
-## UI Screenshots
+## Measured Multi-Agent Evaluation Results (60 Scenarios)
+
+All metrics below are **empirically measured** by executing [evals/run_eval.py](evals/run_eval.py) across all 60 scenarios in [evals/eval_dataset.json](evals/eval_dataset.json) (recorded in [evals/EVALUATION_REPORT.md](evals/EVALUATION_REPORT.md) and [evals/latest_report.json](evals/latest_report.json)):
+
+| Metric | Measured Value | Raw Counts / Notes |
+| :--- | :---: | :--- |
+| **Task-Completion Rate** | **100.0%** | `60 / 60` scenarios passed |
+| **Tool-Call Success Rate** | **100.0%** | `110 / 110` tool invocations succeeded |
+| **Structured-Output Success** | **100.0%** | `60 / 60` valid schema responses |
+| **Hallucination Rate** | **0.0%** | `0 / 41` grounded DB/entity checks failed |
+| **Guardrail Blocking Rate** | **100.0%** | `7 / 7` adversarial/off-topic blocked (`0.0%` false-positive rate) |
+| **Response Latency** | **1904.41 ms** mean | `0.44 ms` p50 (local tool/guardrail) · `13113.13 ms` p95 (live multi-agent graph) |
+| **Cost Per Request** | **$0.000000 USD** | Free-tier Groq / Gemini cascade + deterministic rule-based fallback |
+
+### Per-Agent Breakdown
+
+| Agent / Module | Scenarios | Passed | Completion Rate | Mean Latency (ms) |
+| :--- | :---: | :---: | :---: | :---: |
+| `guardrail_safety` (Prompt-injection & scope gate) | 12 | 12 | 100.0% | `0.05 ms` |
+| `discovery_agent` (University search & filtering) | 15 | 15 | 100.0% | `0.50 ms` |
+| `country_job_intel_agent` (Country & sponsored visa intel) | 8 | 8 | 100.0% | `1115.74 ms` |
+| `visa_roi_scholarship_agent` (PR, living cost, ROI & scholarships) | 10 | 10 | 100.0% | `198.40 ms` |
+| `sop_crag_agent` (SOP scorer & CV C-RAG extractor) | 8 | 8 | 100.0% | `0.30 ms` |
+| `full_orchestrator` (End-to-end 15-node LangGraph) | 7 | 7 | 100.0% | `14763.48 ms` |
+
+Re-run the full benchmark locally anytime:
+```bash
+python evals/run_eval.py
+```
+
+---
+
+## Production Engineering Stack
+
+- **JWT Authentication**: PBKDF2-HMAC-SHA256 salted password hashing + HS256 JWT tokens ([auth.py](auth.py)), persisted `users` table ([database.py](database.py)), and `/api/auth/register`, `/api/auth/login`, `/api/auth/me` endpoints + UI modal.
+- **PostgreSQL & Checkpointing**: Dual-mode PostgreSQL / SQLite persistence + `PostgresSaver` backed by `psycopg_pool.ConnectionPool` with TCP keepalives ([backend.py](backend.py)).
+- **Non-Blocking Async APIs**: FastAPI async routes using `await asyncio.to_thread(...)`, `asyncio.gather(...)`, `run_unifinder_agent_async()`, and real-time SSE streaming with 4s heartbeats ([app.py](app.py)).
+- **Docker & Compose**: Hardened non-root [Dockerfile](Dockerfile) with `HEALTHCHECK` + [docker-compose.yml](docker-compose.yml) orchestrating FastAPI + PostgreSQL 16.
+- **CI/CD Pipeline**: Automated GitHub Actions workflow ([.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)) running static compilation, Jinja2 render checks, `pytest`, offline evaluation regression, Docker build verification, and Render deploy hooks.
+- **Structured Logging, Tracing & Metrics**: JSON structured logger with `X-Trace-ID` / `X-Process-Time-Ms` correlation, LangSmith integration, and `/api/metrics` p50/p95 latency telemetry ([observability.py](observability.py)).
+- **Retry & Multi-Provider Failover**: Jittered exponential backoff ([retry_utils.py](retry_utils.py)) cascading cleanly across **Groq → Google Gemini → Mistral AI → Cohere → Rule-Based Dossier** on 429/timeout errors.
+- **Rate Limiting & Error Handling**: Per-IP/route sliding-window rate limiter returning `429 Too Many Requests`, `X-RateLimit-*`, and `Retry-After` headers ([rate_limiter.py](rate_limiter.py)), paired with global `422` / `HTTPException` / `500` JSON handlers.
+
+---
+
+## UI Showcase & Demo Video
+
+> **Demo Video**: *Add your 2-minute Loom / YouTube walkthrough link here once recorded (`[Watch Demo Video](https://your-demo-link)`), demonstrating CV upload → live streaming multi-agent search → scholarship/ROI tabs → JWT login.*
 
 <div align="center">
 
-### Desktop View
-![UniFinder AI Desktop Interface](docs/images/ui-desktop.png)
-
-### Mobile View
-![UniFinder AI Mobile Interface](docs/images/ui-mobile.png)
+| Desktop View (`1440×900`) | Mobile View (`390×844`) |
+| :---: | :---: |
+| <img src="docs/images/ui-desktop.png" alt="UniFinder AI Desktop Interface" width="600" /> | <img src="docs/images/ui-mobile.png" alt="UniFinder AI Mobile Interface" width="210" /> |
 
 </div>
+
+---
+
+## Automated Tests
+
+```bash
+pytest -v test_app.py
+```
+
+Verified **11 / 11 passing** in [test_app.py](test_app.py):
+- `test_health` (`/health`, `/api/health`, `X-Trace-ID` headers)
+- `test_home_page` (template render)
+- `test_auth_register_login_me` (PBKDF2 + JWT register/login/401/409/me)
+- `test_structured_validation_error_and_metrics` (422 error JSON + `/api/metrics`)
+- `test_rate_limiting` (429 + `Retry-After`)
+- `test_opportunities_api` (live scholarships + policy news)
+- `test_threads_api` (per-client `client_id` isolation & CRUD)
+- `test_crag_upload_api` (C-RAG transcript upload & GPA/IELTS extraction)
+- `test_hitl_action_api` (HITL decision confirmation)
+- `test_streaming_api` (`/api/chat/stream` SSE events)
+- `test_full_agent_finder_api` (full end-to-end `/api/find` graph execution)
 
 ---
 
@@ -114,36 +168,29 @@ For a deep dive into state schemas, subgraphs, and database tables, see **[docs/
 
 ```text
 unifinder-multi-agent/
-├── app.py                          # FastAPI server, REST APIs & SSE streaming
-├── backend.py                      # LangGraph 15-node parallel workflow & 4-LLM fallback
-├── database.py                     # Dual-mode PostgreSQL / SQLite persistence & exit wipe
+├── app.py                          # Async FastAPI server, JWT Auth, Rate Limiting, SSE & Global Error Handlers
+├── backend.py                      # LangGraph 15-node parallel workflow, Safety Gate & 4-LLM fallback
+├── auth.py                         # PBKDF2-HMAC-SHA256 hashing & HS256 JWT authentication
+├── database.py                     # Dual-mode PostgreSQL / SQLite persistence & users/threads/C-RAG tables
 ├── guardrails.py                   # Prompt-injection guardrails, eligibility & HITL triggers
+├── observability.py                # Structured JSON logger, X-Trace-ID tracing & /api/metrics registry
+├── rate_limiter.py                 # Thread-safe sliding-window rate limiter (429 + Retry-After)
+├── retry_utils.py                  # Jittered exponential-backoff retry utilities
 ├── run.py                          # Interactive launcher with smart port fallback
-├── test_app.py                     # End-to-end verification suite
-├── requirements.txt                # Python dependencies
+├── test_app.py                     # 11-test API, auth, rate-limit, streaming & integration suite
+├── Dockerfile & docker-compose.yml # Production container + PostgreSQL 16 stack
+├── .github/workflows/ci-cd.yml     # GitHub Actions CI/CD (tests, offline eval, Docker build, deploy)
 ├── render.yaml & Procfile          # 1-click Render cloud deployment configs
-├── DEPLOYMENT_RENDER.md            # Render + PostgreSQL deployment guide
+├── evals/
+│   ├── build_dataset.py            # 60-scenario multi-agent benchmark generator
+│   ├── eval_dataset.json           # Evaluation dataset (60 scenarios across all 6 agent groups)
+│   ├── run_eval.py                 # Empirical benchmark runner (7 core metrics)
+│   ├── EVALUATION_REPORT.md        # Latest measured evaluation report
+│   └── latest_report.json          # Raw JSON metrics & per-scenario trace
 ├── docs/
-│   └── ARCHITECTURE.md             # Deep-dive technical architecture documentation
-├── tools/
-│   ├── univs_tool.py               # Univs.com Public Catalogue REST API integration
-│   ├── mastersportal_tool.py       # StudyPortals (Masters/Bachelors/PhD) scraper
-│   ├── university_scraper_tool.py  # Official university site crawler & LangGraph subgraph
-│   ├── reviews_tool.py             # Reddit RSS + forum student/alumni reviews extractor
-│   ├── country_job_intel_tool.py   # Country economics & subject sponsored-visa intelligence
-│   ├── scholarship_feeds_tool.py   # Worldwide Scholarships RSS + Open Scholarships JSON
-│   ├── opportunities_tool.py       # Unified Verified Open & Newly Discovered scholarships
-│   ├── rag_engine.py               # Online DB-backed C-RAG & CV profile extraction
-│   ├── pr_visa_tool.py             # Post-study work permit & PR feasibility engine
-│   ├── career_roi_tool.py          # Starting salary & tuition payback ROI calculator
-│   ├── living_cost_tool.py         # City living costs & currency converter
-│   ├── sop_reviewer_tool.py        # Statement of Purpose evaluator
-│   └── web_intelligence.py         # DuckDuckGo live web search & page reader
-├── templates/
-│   └── index.html                  # Ghost White, Cool Gray & Freezing Blue dashboard
-└── static/
-    ├── style.css                   # Responsive UI design system
-    └── script.js                   # ChatGPT-style SSE client & interactive controllers
+│   ├── ARCHITECTURE.md             # Deep-dive technical architecture documentation
+│   └── images/                     # Desktop & mobile UI screenshots
+└── tools/                          # 13 specialized higher-ed, visa, ROI, scraper & C-RAG tools
 ```
 
 ---
@@ -168,11 +215,15 @@ cp .env.example .env
 - `COHERE_API_KEY` — [dashboard.cohere.com/api-keys](https://dashboard.cohere.com/api-keys)
 - `DATABASE_URL` *(Optional)* — PostgreSQL URL for cloud persistence (falls back to local SQLite automatically if omitted).
 
-### 3. Run Locally
+### 3. Run Locally or via Docker
 ```bash
+# Option A: Local Python server
 python run.py
+
+# Option B: Production Docker Compose (FastAPI + PostgreSQL 16)
+docker compose up --build
 ```
-Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)**.
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** (Swagger API docs at `/docs`).
 
 ### 4. Deploy to Render (Free Tier)
 See **[DEPLOYMENT_RENDER.md](DEPLOYMENT_RENDER.md)** for step-by-step instructions using `render.yaml` and free PostgreSQL.
