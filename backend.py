@@ -8,10 +8,16 @@ import json
 import uuid
 import re
 import asyncio
+import logging
 import sqlite3
 from typing import TypedDict, Annotated, List, Dict, Any, Optional, AsyncGenerator
 import operator
 from dotenv import load_dotenv
+
+from observability import get_logger, log_event, metrics_registry
+from retry_utils import retry_with_backoff
+
+logger = get_logger("unifinder.agent")
 
 load_dotenv()
 
@@ -161,34 +167,46 @@ def invoke_llm_with_fallback(messages: List[AnyMessage]) -> Optional[str]:
     if groq_key:
         for model_name in GROQ_FALLBACK_MODELS:
             try:
-                llm = ChatGroq(
-                    model=model_name,
-                    api_key=groq_key,
-                    temperature=0.3,
-                    request_timeout=10,
-                    max_retries=0,
-                )
-                resp = llm.invoke(messages)
+                def _call_groq():
+                    llm = ChatGroq(
+                        model=model_name,
+                        api_key=groq_key,
+                        temperature=0.3,
+                        request_timeout=10,
+                        max_retries=0,
+                    )
+                    return llm.invoke(messages)
+
+                resp = retry_with_backoff(_call_groq, max_attempts=2, base_delay=0.35)
                 if resp and resp.content:
+                    log_event(logger, logging.INFO, "llm_inference_ok", provider="groq", model=model_name)
+                    metrics_registry.record_agent_run(cost_usd=0.0)
                     return resp.content
-            except Exception:
+            except Exception as exc:
+                log_event(logger, logging.WARNING, "llm_fallback_skip", provider="groq", model=model_name, error=str(exc)[:140])
                 continue
 
     google_key = os.getenv("GOOGLE_API_KEY")
     if google_key:
         for model_name in GEMINI_FALLBACK_MODELS:
             try:
-                llm = ChatGoogleGenerativeAI(
-                    model=model_name,
-                    google_api_key=google_key,
-                    temperature=0.3,
-                    timeout=10,
-                    max_retries=0,
-                )
-                resp = llm.invoke(messages)
+                def _call_gemini():
+                    llm = ChatGoogleGenerativeAI(
+                        model=model_name,
+                        google_api_key=google_key,
+                        temperature=0.3,
+                        timeout=10,
+                        max_retries=0,
+                    )
+                    return llm.invoke(messages)
+
+                resp = retry_with_backoff(_call_gemini, max_attempts=2, base_delay=0.35)
                 if resp and resp.content:
+                    log_event(logger, logging.INFO, "llm_inference_ok", provider="gemini", model=model_name)
+                    metrics_registry.record_agent_run(cost_usd=0.0)
                     return resp.content
-            except Exception:
+            except Exception as exc:
+                log_event(logger, logging.WARNING, "llm_fallback_skip", provider="gemini", model=model_name, error=str(exc)[:140])
                 continue
 
     openai_compat_providers = [
@@ -303,12 +321,25 @@ def intent_safety_node(state: UniFinderState):
     if not subject:
         subject = "Computer Science"
 
+    if not guard["is_relevant"]:
+        log_event(logger, logging.WARNING, "guardrail_blocked", query=query[:120], reason=guard["message"])
+        blocked_md = f"> 🛡️ **Guardrail Blocked Request**: {guard['message']}"
+        return {
+            "is_valid_query": False,
+            "degree_level": degree,
+            "subject": subject or "Computer Science",
+            "country_pref": country,
+            "guardrail_warnings": [guard["message"]],
+            "dossier_markdown": blocked_md,
+            "messages": [AIMessage(content=blocked_md)],
+        }
+
     return {
-        "is_valid_query": guard["is_relevant"],
+        "is_valid_query": True,
         "degree_level": degree,
         "subject": subject,
         "country_pref": country,
-        "guardrail_warnings": [guard["message"]] if not guard["is_relevant"] else []
+        "guardrail_warnings": []
     }
 
 
@@ -967,9 +998,13 @@ def create_unifinder_graph():
     # Stage 3: Final Answer Generator Agent Node
     graph.add_node("answer_generator", synthesis_counselor_node)
 
-    # Wiring: Sequential Entry -> 4-Way Parallel Search -> Fan-In -> 6-Way Parallel Enrichment -> Answer Generator
+    # Wiring: Sequential Entry (with Safety Gate) -> 4-Way Parallel Search -> Fan-In -> 6-Way Parallel Enrichment -> Answer Generator
     graph.add_edge(START, "intent_safety")
-    graph.add_edge("intent_safety", "crag_retrieval")
+    graph.add_conditional_edges(
+        "intent_safety",
+        lambda s: "crag_retrieval" if s.get("is_valid_query", True) else END,
+        {"crag_retrieval": "crag_retrieval", END: END},
+    )
     graph.add_edge("crag_retrieval", "cv_profile_extractor")
 
     search_agents = [
@@ -1102,6 +1137,36 @@ def run_unifinder_agent(
         "country_pref": result.get("country_pref", country),
         "llm_calls": result.get("llm_calls", 0)
     }
+
+
+async def run_unifinder_agent_async(
+    user_input: str,
+    thread_id: Optional[str] = None,
+    session_id: Optional[str] = None,
+    degree_level: str = "MSc",
+    subject: str = "Computer Science",
+    country: str = "",
+    user_gpa: Optional[float] = None,
+    user_ielts: Optional[float] = None,
+    budget_usd: Optional[int] = None,
+    api_key_override: Optional[str] = None,
+    provider_override: Optional[str] = None
+) -> Dict[str, Any]:
+    """Non-blocking async wrapper running the LangGraph pipeline off the FastAPI event loop."""
+    return await asyncio.to_thread(
+        run_unifinder_agent,
+        user_input=user_input,
+        thread_id=thread_id,
+        session_id=session_id,
+        degree_level=degree_level,
+        subject=subject,
+        country=country,
+        user_gpa=user_gpa,
+        user_ielts=user_ielts,
+        budget_usd=budget_usd,
+        api_key_override=api_key_override,
+        provider_override=provider_override,
+    )
 
 
 async def run_unifinder_agent_stream(

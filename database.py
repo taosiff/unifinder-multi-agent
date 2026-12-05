@@ -137,6 +137,17 @@ def init_sqlite_db():
     );
     """)
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT UNIQUE NOT NULL,
+        full_name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT DEFAULT 'student',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
     conn.commit()
 
     cursor.execute("SELECT COUNT(*) FROM universities")
@@ -224,6 +235,17 @@ def init_postgres_db():
         thread_id TEXT NOT NULL,
         role TEXT NOT NULL,
         content TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        full_name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT DEFAULT 'student',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
     """)
@@ -730,6 +752,70 @@ def get_chat_messages(thread_id: str, limit: int = 50) -> List[Dict[str, Any]]:
             item["created_at"] = str(item["created_at"])
         results.append(item)
     return results
+
+
+def create_user(email: str, full_name: str, password_hash: str, role: str = "student") -> Dict[str, Any]:
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    ph = "%s" if is_postgres() else "?"
+    norm_email = email.strip().lower()
+
+    if is_postgres():
+        cursor.execute(
+            """
+            INSERT INTO users (email, full_name, password_hash, role)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id, email, full_name, role, created_at
+            """,
+            (norm_email, full_name.strip(), password_hash, role),
+        )
+        row = dict(cursor.fetchone())
+    else:
+        cursor.execute(
+            """
+            INSERT INTO users (email, full_name, password_hash, role)
+            VALUES (?, ?, ?, ?)
+            """,
+            (norm_email, full_name.strip(), password_hash, role),
+        )
+        conn.commit()
+        cursor.execute(
+            f"SELECT id, email, full_name, role, created_at FROM users WHERE email = {ph}",
+            (norm_email,),
+        )
+        row = dict(cursor.fetchone())
+    conn.close()
+    if row.get("created_at") is not None:
+        row["created_at"] = str(row["created_at"])
+    return row
+
+
+def get_user_by_email(email: str) -> Optional[Dict[str, Any]]:
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    ph = "%s" if is_postgres() else "?"
+    cursor.execute(f"SELECT * FROM users WHERE email = {ph}", (email.strip().lower(),))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    ph = "%s" if is_postgres() else "?"
+    cursor.execute(
+        f"SELECT id, email, full_name, role, created_at FROM users WHERE id = {ph}",
+        (user_id,),
+    )
+    row = cursor.fetchone()
+    conn.close()
+    if not row:
+        return None
+    item = dict(row)
+    if item.get("created_at") is not None:
+        item["created_at"] = str(item["created_at"])
+    return item
 
 
 init_db()

@@ -3,9 +3,11 @@
  * Multi-Agent Subgraphs • C-RAG • Persistent SqliteSaver Memory • Live Streaming • HITL
  */
 
-// Global State (1-to-1 Chat Thread, Session & Per-Browser Client ID)
+// Global State (1-to-1 Chat Thread, Session, Client ID & Optional JWT Auth)
 let currentClientId = localStorage.getItem("unifinder_client_id") || `client_${Math.random().toString(36).substring(2, 11)}`;
 localStorage.setItem("unifinder_client_id", currentClientId);
+let authToken = localStorage.getItem("unifinder_jwt_token") || "";
+let authMode = "login";
 let currentThreadId = localStorage.getItem("unifinder_thread_id") || `student_${Math.random().toString(36).substring(2, 9)}`;
 let currentSessionId = currentThreadId;
 let selectedDegree = "MSc";
@@ -20,6 +22,7 @@ localStorage.setItem("unifinder_session_id", currentSessionId);
 // Initialize on DOM load
 document.addEventListener("DOMContentLoaded", () => {
     checkSystemStatus();
+    refreshAuthStatus();
     updateNavKeyStatus();
     checkLangsmithStatus();
     loadThreadsList();
@@ -118,7 +121,8 @@ function toggleMobileProfile() {
 
 async function loadThreadsList() {
     try {
-        const res = await fetch(`/api/threads?client_id=${encodeURIComponent(currentClientId)}`);
+        const headers = authToken ? { "Authorization": `Bearer ${authToken}` } : {};
+        const res = await fetch(`/api/threads?client_id=${encodeURIComponent(currentClientId)}`, { headers });
         const data = await res.json();
         if (data.success) {
             renderThreadsList(data.threads);
@@ -622,9 +626,11 @@ async function executeStreamingSearch(payload) {
     let accumulatedMarkdown = "";
 
     try {
+        const headers = { "Content-Type": "application/json" };
+        if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
         const response = await fetch("/api/chat/stream", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers,
             body: JSON.stringify(payload)
         });
 
@@ -1498,4 +1504,97 @@ async function scrapeOfficialUniversity() {
     } catch (e) {
         container.innerHTML = `<div class="alert-box error">Error running scraper: ${e.message}</div>`;
     }
+}
+
+
+// ==========================================
+// JWT Student Authentication UI Controller
+// ==========================================
+function openAuthModal() {
+    document.getElementById("authModal")?.classList.remove("hidden");
+    const logoutBtn = document.getElementById("authLogoutBtn");
+    if (logoutBtn) logoutBtn.classList.toggle("hidden", !authToken);
+    closeMobileSidebar();
+}
+
+function closeAuthModal() {
+    document.getElementById("authModal")?.classList.add("hidden");
+}
+
+function switchAuthMode(mode) {
+    authMode = mode;
+    document.getElementById("authLoginTab")?.classList.toggle("active", mode === "login");
+    document.getElementById("authRegisterTab")?.classList.toggle("active", mode === "register");
+    document.getElementById("authNameGroup")?.classList.toggle("hidden", mode !== "register");
+}
+
+async function refreshAuthStatus() {
+    const label = document.getElementById("navAuthLabel");
+    if (!authToken) {
+        if (label) label.textContent = "Sign In";
+        return;
+    }
+    try {
+        const res = await fetch("/api/auth/me", { headers: { "Authorization": `Bearer ${authToken}` } });
+        if (!res.ok) {
+            authToken = "";
+            localStorage.removeItem("unifinder_jwt_token");
+            if (label) label.textContent = "Sign In";
+            return;
+        }
+        const data = await res.json();
+        if (label && data.user?.full_name) {
+            label.textContent = data.user.full_name.split(" ")[0];
+        }
+    } catch {
+        if (label) label.textContent = "Sign In";
+    }
+}
+
+async function submitAuth() {
+    const email = document.getElementById("authEmail")?.value.trim() || "";
+    const password = document.getElementById("authPassword")?.value || "";
+    const fullName = document.getElementById("authFullName")?.value.trim() || "";
+    const msgEl = document.getElementById("authResultMsg");
+
+    const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const body = authMode === "register" ? { email, full_name: fullName, password } : { email, password };
+
+    try {
+        const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            if (msgEl) {
+                msgEl.className = "key-test-result error";
+                msgEl.textContent = data.error || "Authentication failed.";
+                msgEl.classList.remove("hidden");
+            }
+            return;
+        }
+        authToken = data.access_token;
+        localStorage.setItem("unifinder_jwt_token", authToken);
+        await refreshAuthStatus();
+        loadThreadsList();
+        closeAuthModal();
+        showToast(`Signed in as ${data.user?.full_name || email}`);
+    } catch (e) {
+        if (msgEl) {
+            msgEl.className = "key-test-result error";
+            msgEl.textContent = "Network error: " + e.message;
+            msgEl.classList.remove("hidden");
+        }
+    }
+}
+
+function logoutUser() {
+    authToken = "";
+    localStorage.removeItem("unifinder_jwt_token");
+    refreshAuthStatus();
+    loadThreadsList();
+    closeAuthModal();
+    showToast("Signed out.");
 }

@@ -13,7 +13,24 @@
 
 **[Live Application: unifinder-multi-agent.onrender.com](https://unifinder-multi-agent.onrender.com/)**
 
+<br/>
+
+<img src="docs/images/ui-desktop.png" alt="UniFinder AI Desktop Interface" width="760" />
+
 </div>
+
+---
+
+## Production Engineering & Evaluation
+
+- **Authentication**: PBKDF2-HMAC-SHA256 password hashing + HS256 JWT tokens ([auth.py](auth.py), `/api/auth/register`, `/api/auth/login`, `/api/auth/me`).
+- **PostgreSQL & Checkpointing**: Dual-mode PostgreSQL / SQLite persistence ([database.py](database.py)) + `PostgresSaver` with `psycopg_pool.ConnectionPool` keepalives ([backend.py](backend.py)).
+- **Async APIs**: Non-blocking FastAPI routes (`await asyncio.to_thread` / `run_unifinder_agent_async` + SSE streaming) ([app.py](app.py)).
+- **Docker & Cloud Deployment**: Production multi-container `Dockerfile` + `docker-compose.yml` (FastAPI + PostgreSQL 16) and Render Blueprint ([render.yaml](render.yaml)).
+- **CI/CD**: Automated GitHub Actions workflow ([.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)) running syntax checks, `pytest`, evaluation benchmarks, Docker builds, and Render deploy hooks.
+- **Logging, Tracing & Metrics**: Structured JSON logging with per-request `X-Trace-ID` correlation, LangSmith tracing, and live latency/cost stats at `/api/metrics` ([observability.py](observability.py)).
+- **Retry, Fallback, Rate Limiting & Error Handling**: Jittered exponential-backoff retries ([retry_utils.py](retry_utils.py)) cascading across Groq → Gemini → Mistral → Cohere → Rule-Based fallback, sliding-window per-IP rate limiting returning `429` + `Retry-After` ([rate_limiter.py](rate_limiter.py)), and structured `422`/`500` error handlers.
+- **60-Scenario Agent Evaluation**: Reproducible benchmark ([evals/run_eval.py](evals/run_eval.py), [evals/eval_dataset.json](evals/eval_dataset.json)) with observed metrics in [evals/EVALUATION_REPORT.md](evals/EVALUATION_REPORT.md).
 
 ---
 

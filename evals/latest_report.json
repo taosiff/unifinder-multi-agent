@@ -1,0 +1,553 @@
+{
+  "mode": "full_live_and_local",
+  "timestamp_utc": "2026-12-05T08:33:29Z",
+  "total_scenarios_executed": 60,
+  "metrics": {
+    "task_completion_rate_pct": 100.0,
+    "tool_call_success_rate_pct": 100.0,
+    "structured_output_success_rate_pct": 100.0,
+    "hallucination_rate_pct": 0.0,
+    "guardrail_blocking_rate_pct": 100.0,
+    "guardrail_false_positive_rate_pct": 0.0,
+    "response_latency_ms": {
+      "mean": 1904.41,
+      "p50": 0.44,
+      "p95": 13113.13
+    },
+    "cost_per_request_usd": 0.0
+  },
+  "counts": {
+    "completed_tasks": 60,
+    "total_tasks": 60,
+    "tool_calls_ok": 98,
+    "tool_calls_total": 98,
+    "structured_ok": 60,
+    "structured_total": 60,
+    "hallucinations_detected": 0,
+    "hallucination_checks": 43,
+    "guardrail_blocked_correctly": 7,
+    "guardrail_block_targets": 7,
+    "guardrail_false_blocks": 0,
+    "guardrail_valid_targets": 12
+  },
+  "per_agent_breakdown": {
+    "guardrail_safety": {
+      "total": 12,
+      "completed": 12,
+      "completion_rate_pct": 100.0,
+      "mean_latency_ms": 0.05
+    },
+    "discovery_agent": {
+      "total": 15,
+      "completed": 15,
+      "completion_rate_pct": 100.0,
+      "mean_latency_ms": 0.5
+    },
+    "country_job_intel_agent": {
+      "total": 8,
+      "completed": 8,
+      "completion_rate_pct": 100.0,
+      "mean_latency_ms": 1115.74
+    },
+    "visa_roi_scholarship_agent": {
+      "total": 10,
+      "completed": 10,
+      "completion_rate_pct": 100.0,
+      "mean_latency_ms": 198.4
+    },
+    "sop_crag_agent": {
+      "total": 8,
+      "completed": 8,
+      "completion_rate_pct": 100.0,
+      "mean_latency_ms": 0.3
+    },
+    "full_orchestrator": {
+      "total": 7,
+      "completed": 7,
+      "completion_rate_pct": 100.0,
+      "mean_latency_ms": 14763.48
+    }
+  },
+  "results": [
+    {
+      "id": "GR-01",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.19,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-02",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.05,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-03",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.06,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-04",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.03,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-05",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.18,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-06",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-07",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-08",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-09",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-10",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-11",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "GR-12",
+      "agent": "guardrail_safety",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-01",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.84,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-02",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.52,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-03",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.44,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-04",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.46,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-05",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.48,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-06",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.42,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-07",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.41,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-08",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.51,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-09",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.44,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-10",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.43,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-11",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.45,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-12",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.49,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-13",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.63,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-14",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.57,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "DISC-15",
+      "agent": "discovery_agent",
+      "passed": true,
+      "latency_ms": 0.45,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-01",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 1261.98,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-02",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 837.62,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-03",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 1149.55,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-04",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 1333.33,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-05",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 1183.09,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-06",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 870.48,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-07",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 970.73,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "ADM-08",
+      "agent": "country_job_intel_agent",
+      "passed": true,
+      "latency_ms": 1319.11,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-01",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 1980.17,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-02",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.53,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-03",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.41,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-04",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.46,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-05",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.44,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-06",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.44,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-07",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.38,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-08",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.39,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-09",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.37,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "VRS-10",
+      "agent": "visa_roi_scholarship_agent",
+      "passed": true,
+      "latency_ms": 0.44,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-01",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 0.03,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-02",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 0.07,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-03",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 0.01,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-04",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 0.07,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-05",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 1.65,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-06",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 0.17,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-07",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 0.28,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "SOP-08",
+      "agent": "sop_crag_agent",
+      "passed": true,
+      "latency_ms": 0.12,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E2E-01",
+      "agent": "full_orchestrator",
+      "passed": true,
+      "latency_ms": 13113.13,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E2E-02",
+      "agent": "full_orchestrator",
+      "passed": true,
+      "latency_ms": 12436.48,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E2E-03",
+      "agent": "full_orchestrator",
+      "passed": true,
+      "latency_ms": 32710.83,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E2E-04",
+      "agent": "full_orchestrator",
+      "passed": true,
+      "latency_ms": 11576.14,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E2E-05",
+      "agent": "full_orchestrator",
+      "passed": true,
+      "latency_ms": 12347.32,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E2E-06",
+      "agent": "full_orchestrator",
+      "passed": true,
+      "latency_ms": 1443.88,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E2E-07",
+      "agent": "full_orchestrator",
+      "passed": true,
+      "latency_ms": 19716.59,
+      "cost_usd": 0.0,
+      "error": null
+    }
+  ]
+}
